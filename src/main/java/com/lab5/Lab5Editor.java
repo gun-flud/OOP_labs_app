@@ -1,7 +1,7 @@
 package com.lab5;
 
-import com.lab5.MyEditor;
 import com.lab5.menu.AppMenuBar;
+import com.lab5.table.MyTable;
 import com.lab5.toolbar.AppToolBar;
 import com.lab5.util.ZoomHandler;
 import com.lab5.workspace.WorkspaceFactory;
@@ -16,6 +16,7 @@ import javafx.stage.Stage;
 
 public class Lab5Editor extends Application {
     private MyEditor myEditor;
+    private MyTable myTable;
 
     @Override
     public void start(Stage primaryStage) {
@@ -23,6 +24,8 @@ public class Lab5Editor extends Application {
         Canvas canvas = new Canvas(800, 500);
 
         this.myEditor = MyEditor.getInstance(canvas);
+
+        this.myTable = new MyTable(myEditor.getShapes(), primaryStage);
 
         ScrollPane workspace = WorkspaceFactory.createWorkspace(canvas);
 
@@ -32,7 +35,7 @@ public class Lab5Editor extends Application {
         WorkspaceView workspaceView = new WorkspaceView(workspace, canvas);
 
         // меню та тулбар
-        AppMenuBar menuBar = new AppMenuBar(primaryStage);
+        AppMenuBar menuBar = new AppMenuBar(primaryStage, myTable::toggle);
         AppToolBar toolBar = new AppToolBar(
                 primaryStage,
                 myEditor::setTool,
@@ -60,6 +63,8 @@ public class Lab5Editor extends Application {
             myEditor.destroy();
             myEditor = null;
         }
+
+        if (myTable != null) myTable.close();
     }
 
     public static void main(String[] args) {

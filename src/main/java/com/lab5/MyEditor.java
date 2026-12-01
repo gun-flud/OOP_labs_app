@@ -10,6 +10,8 @@ import com.lab5.shapes.shapes_type.CubeShape;
 import com.lab5.shapes.shapes_type.LineWithCirclesShape;
 
 import com.lab5.util.AppConstants;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseEvent;
@@ -21,14 +23,17 @@ public class MyEditor {
     private final Canvas canvas;
     private final GraphicsContext gc;
 
-    private final Shape[] pcshape = new Shape[AppConstants.ARRAY_SIZE];
-    private int shapeCount = 0;
-
     // якщо null — малювання вимкнено (наприклад, обрано лупу чи руку)
     private ShapeType currentShapeType = ShapeType.POINT;
     private int startX, startY;
 
-    private MyEditor(Canvas canvas) {
+    private final ObservableList<Shape> shapes = FXCollections.observableArrayList();
+
+    public ObservableList<Shape> getShapes () {
+        return shapes;
+    }
+
+    private MyEditor (Canvas canvas) {
         this.canvas = canvas;
         this.gc = canvas.getGraphicsContext2D();
 
@@ -73,20 +78,18 @@ public class MyEditor {
             gc.setLineDashes(5, 5);
 
             switch (currentShapeType) {
-                case LINE:
-                    gc.strokeLine(startX, startY, currentX, currentY);
-                    break;
-                case RECTANGLE:
+                case LINE -> gc.strokeLine(startX, startY, currentX, currentY);
+                case RECTANGLE -> {
                     double rx = Math.min(startX, currentX);
                     double ry = Math.min(startY, currentY);
                     gc.strokeRoundRect(rx, ry, Math.abs(currentX - startX), Math.abs(currentY - startY), 20, 20);
-                    break;
-                case ELLIPSE:
+                }
+                case ELLIPSE -> {
                     double ex = Math.min(startX, currentX);
                     double ey = Math.min(startY, currentY);
                     gc.strokeOval(ex, ey, Math.abs(currentX - startX), Math.abs(currentY - startY));
-                    break;
-                case CUBE:
+                }
+                case CUBE -> {
                     double minX = Math.min(startX, currentX);
                     double minY = Math.min(startY, currentY);
                     double maxX = Math.max(startX, currentX);
@@ -102,16 +105,16 @@ public class MyEditor {
                     gc.strokeLine(maxX - offX - 3, minY + offY + 3, maxX - 3, minY + 3);
                     gc.strokeLine(minX + 3, maxY - 3, minX + offX + 3, maxY - offY - 3);
                     gc.strokeLine(maxX - offX - 3, maxY - 3, maxX - 3, maxY - offY - 3);
-                    break;
-                case LINE_WITH_CIRCLES:
+                }
+                case LINE_WITH_CIRCLES -> {
                     gc.strokeLine(startX, startY, currentX, currentY);
+
                     int r = 6;
                     gc.strokeOval(startX - r, startY - r, r * 2, r * 2);
                     gc.strokeOval(currentX - r, currentY - r, r * 2, r * 2);
-                    break;
+                }
 
-                default:
-                    break;
+                default -> {}
             }
 
             gc.setLineDashes(null);
@@ -123,27 +126,17 @@ public class MyEditor {
             int endX = (int) e.getX();
             int endY = (int) e.getY();
 
-            if (shapeCount < AppConstants.ARRAY_SIZE) {
-                switch (currentShapeType) {
-                    case POINT:
-                        pcshape[shapeCount++] = new PointShape(startX, startY, endX, endY);
-                        break;
-                    case LINE:
-                        pcshape[shapeCount++] = new LineShape(startX, startY, endX, endY);
-                        break;
-                    case RECTANGLE:
-                        pcshape[shapeCount++] = new RectangleShape(startX, startY, endX, endY);
-                        break;
-                    case ELLIPSE:
-                        pcshape[shapeCount++] = new EllipseShape(startX, startY, endX, endY);
-                        break;
-                    case CUBE:
-                        pcshape[shapeCount++] = new CubeShape(startX, startY, endX, endY);
-                        break;
-                    case LINE_WITH_CIRCLES:
-                        pcshape[shapeCount++] = new LineWithCirclesShape(startX, startY, endX, endY);
-                        break;
-                }
+            if (shapes.size() < AppConstants.ARRAY_SIZE) {
+                Shape newShape = switch (currentShapeType) {
+                    case POINT -> new PointShape(startX, startY, endX, endY);
+                    case LINE -> new LineShape(startX, startY, endX, endY);
+                    case RECTANGLE -> new RectangleShape(startX, startY, endX, endY);
+                    case ELLIPSE -> new EllipseShape(startX, startY, endX, endY);
+                    case CUBE -> new CubeShape(startX, startY, endX, endY);
+                    case LINE_WITH_CIRCLES -> new LineWithCirclesShape(startX, startY, endX, endY);
+                };
+
+                shapes.add(newShape);
             }
 
             // очищуємо і малюємо все знову
@@ -162,11 +155,7 @@ public class MyEditor {
         canvas.setOnMouseDragged(null);
         canvas.setOnMouseReleased(null);
 
-        for (int i = 0; i < shapeCount; i++) {
-            pcshape[i] = null;
-        }
-
-        shapeCount = 0;
+        shapes.clear();
     }
 
     private void clearCanvas() {
@@ -177,9 +166,9 @@ public class MyEditor {
 
     private void redrawAll() {
         gc.setLineDashes(null);
-        for (int i = 0; i < shapeCount; i++) {
-            if (pcshape[i] != null) {
-                pcshape[i].draw(gc);
+        for (Shape shape : shapes) {
+            if (shape != null) {
+                shape.draw(gc);
             }
         }
     }
