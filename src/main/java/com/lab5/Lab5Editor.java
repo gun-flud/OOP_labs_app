@@ -14,6 +14,11 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import com.lab5.io.ShapeFileManager;
+import javafx.scene.control.Alert;
+import javafx.stage.FileChooser;
+import java.io.File;
+
 public class Lab5Editor extends Application {
     private MyEditor myEditor;
     private MyTable myTable;
@@ -35,7 +40,11 @@ public class Lab5Editor extends Application {
         WorkspaceView workspaceView = new WorkspaceView(workspace, canvas);
 
         // меню та тулбар
-        AppMenuBar menuBar = new AppMenuBar(primaryStage, myTable::toggle);
+        AppMenuBar menuBar = new AppMenuBar(
+                primaryStage,
+                myTable::toggle,
+                () -> saveFile(primaryStage),
+                () -> openFile(primaryStage));
         AppToolBar toolBar = new AppToolBar(
                 primaryStage,
                 myEditor::setTool,
@@ -65,6 +74,46 @@ public class Lab5Editor extends Application {
         }
 
         if (myTable != null) myTable.close();
+    }
+
+    private void saveFile (Stage stage) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Зберегти файл");
+        chooser.getExtensionFilters()
+                .add(new FileChooser.ExtensionFilter("CSV файли (*.csv)", "*.csv"));
+
+        File file = chooser.showSaveDialog(stage);
+
+        if (file != null) {
+            try {
+                ShapeFileManager.saveToFile(file, myEditor.getShapes());
+            } catch (Exception e) {
+                new Alert(
+                        Alert.AlertType.ERROR,
+                        "Помилка збереження файлу" + e.getMessage()
+                ).showAndWait();
+            }
+        }
+    }
+
+    private void openFile (Stage stage) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Відкрити файл");
+        chooser.getExtensionFilters()
+                .add(new FileChooser.ExtensionFilter("CSV файли (*.csv)", "*.csv"));
+
+        File file = chooser.showOpenDialog(stage);
+
+        if (file != null) {
+            try {
+                myEditor.setShapes(ShapeFileManager.loadFromFile(file));
+            } catch (Exception e) {
+                new Alert(
+                        Alert.AlertType.ERROR,
+                        "Помилка відкриття файлу" + e.getMessage()
+                ).showAndWait();
+            }
+        }
     }
 
     public static void main(String[] args) {

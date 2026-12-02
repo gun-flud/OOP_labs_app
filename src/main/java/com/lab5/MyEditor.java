@@ -17,6 +17,8 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 
+import java.util.List;
+
 public class MyEditor {
     private static MyEditor instance;
 
@@ -51,6 +53,13 @@ public class MyEditor {
 
     public static MyEditor getInstance() {
         return instance;
+    }
+
+    public void setShapes (List<Shape> newShapes) {
+        shapes.setAll(newShapes);
+
+        clearCanvas();
+        redrawAll();
     }
 
     public void mouseHandlers () {
