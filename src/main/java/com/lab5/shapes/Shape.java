@@ -12,6 +12,11 @@ public abstract class Shape {
         this.endY = endY;
     }
 
+    public Shape(int startX, int startY) {
+        this.startX = startX;
+        this.startY = startY;
+    }
+
     public int getStartX() { return startX; }
     public int getStartY() { return startY; }
     public int getEndX() { return endX; }

@@ -18,7 +18,7 @@ public class RectangleShape extends Shape {
         double width = Math.abs(endX - startX);
         double height = Math.abs(endY - startY);
 
-        gc.setStroke(Color.BLACK);
+//        gc.setStroke(Color.BLACK);
         gc.setLineWidth(1.5);
         gc.strokeRoundRect(x, y, width, height, 20, 20);
     }

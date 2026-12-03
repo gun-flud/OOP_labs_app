@@ -44,7 +44,7 @@ public class ShapeFileManager {
             int x2 = Integer.parseInt(parts[3].trim());
             int y2 = Integer.parseInt(parts[4].trim());
             Shape shape = switch (type) {
-                case POINT -> new PointShape(x1, y1, x2, y2);
+                case POINT -> new PointShape(x1, y1);
                 case LINE -> new LineShape(x1, y1, x2, y2);
                 case RECTANGLE -> new RectangleShape(x1, y1, x2, y2);
                 case ELLIPSE -> new EllipseShape(x1, y1, x2, y2);

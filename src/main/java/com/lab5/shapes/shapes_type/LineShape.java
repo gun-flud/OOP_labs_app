@@ -12,7 +12,7 @@ public class LineShape extends Shape {
 
     @Override
     public void draw(GraphicsContext gc) {
-        gc.setStroke(Color.BLACK);
+//        gc.setStroke(Color.BLACK);
         gc.setLineWidth(1.5);
         gc.strokeLine(startX, startY, endX, endY);
     }

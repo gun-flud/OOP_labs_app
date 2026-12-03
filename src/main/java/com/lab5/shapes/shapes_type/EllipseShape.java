@@ -18,7 +18,7 @@ public class EllipseShape extends Shape {
         double width = Math.abs(endX - startX);
         double height = Math.abs(endY - startY);
 
-        gc.setStroke(Color.BLACK);
+//        gc.setStroke(Color.BLACK);
         gc.setLineWidth(1.5);
         gc.strokeOval(x, y, width, height);
     }

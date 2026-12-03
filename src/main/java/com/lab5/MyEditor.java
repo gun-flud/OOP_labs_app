@@ -29,10 +29,18 @@ public class MyEditor {
     private ShapeType currentShapeType = ShapeType.POINT;
     private int startX, startY;
 
+    private int selectedIndex = -1;
+
     private final ObservableList<Shape> shapes = FXCollections.observableArrayList();
 
     public ObservableList<Shape> getShapes () {
         return shapes;
+    }
+
+    public void selectShape(int index) {
+        this.selectedIndex = index;
+        clearCanvas();
+        redrawAll();
     }
 
     private MyEditor (Canvas canvas) {
@@ -56,6 +64,7 @@ public class MyEditor {
     }
 
     public void setShapes (List<Shape> newShapes) {
+        this.selectedIndex = -1;
         shapes.setAll(newShapes);
 
         clearCanvas();
@@ -137,7 +146,7 @@ public class MyEditor {
 
             if (shapes.size() < AppConstants.ARRAY_SIZE) {
                 Shape newShape = switch (currentShapeType) {
-                    case POINT -> new PointShape(startX, startY, endX, endY);
+                    case POINT -> new PointShape(startX, startY);
                     case LINE -> new LineShape(startX, startY, endX, endY);
                     case RECTANGLE -> new RectangleShape(startX, startY, endX, endY);
                     case ELLIPSE -> new EllipseShape(startX, startY, endX, endY);
@@ -164,6 +173,7 @@ public class MyEditor {
         canvas.setOnMouseDragged(null);
         canvas.setOnMouseReleased(null);
 
+        this.selectedIndex = -1;
         shapes.clear();
     }
 
@@ -175,10 +185,24 @@ public class MyEditor {
 
     private void redrawAll() {
         gc.setLineDashes(null);
-        for (Shape shape : shapes) {
+        for (int i = 0; i < shapes.size(); i++) {
+            Shape shape = shapes.get(i);
             if (shape != null) {
+                Color color = (i == selectedIndex) ? Color.RED : Color.BLACK;
+                gc.setStroke(color);
+                gc.setFill(color);
+                gc.setLineWidth(i == selectedIndex ? 2.5 : 1.5);
                 shape.draw(gc);
             }
+        }
+    }
+
+    public void removeShape (int index) {
+        if (index >= 0 && index < shapes.size()) {
+            shapes.remove(index);
+
+            clearCanvas();
+            redrawAll();
         }
     }
 }

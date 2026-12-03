@@ -31,6 +31,8 @@ public class Lab5Editor extends Application {
         this.myEditor = MyEditor.getInstance(canvas);
 
         this.myTable = new MyTable(myEditor.getShapes(), primaryStage);
+        myTable.setOnSelect(myEditor::selectShape);
+        myTable.setOnDelete(myEditor::removeShape);
 
         ScrollPane workspace = WorkspaceFactory.createWorkspace(canvas);
 
