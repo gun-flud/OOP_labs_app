@@ -7,7 +7,7 @@ import javafx.scene.paint.Color;
 
 public class PointShape extends Shape {
     public PointShape(int startX, int startY) {
-        super(startX, startY, startX, startY);
+        super(startX, startY);
     }
 
     @Override
