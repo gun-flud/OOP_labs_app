@@ -23,7 +23,6 @@ public class ShapeFileManager {
                         shape.getStartY(),
                         shape.getEndX(),
                         shape.getEndY());
-
             }
         }
     }
